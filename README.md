@@ -8,6 +8,12 @@ Application web pour apprendre le piano aux enfants. L'enfant joue sur un vrai p
 - **6-8 ans** : les notes tombent sur le clavier, en mode « le jeu m'attend » ou en rythme.
 - **9 ans et plus** : partition, une ou deux mains, tempo, métronome, boucle et écoute du modèle.
 
+## Une carte par jour
+
+Le premier exercice terminé de la journée fait gagner une carte à collectionner. Il y a 39 cartes originales dans trois univers (Espace, Animaux, Briques), sans doublon ni tirage au hasard.
+
+## Espace parents
+
 Un espace parents montre le temps joué, les progrès et les notes confondues.
 
 ## Utilisation
@@ -19,7 +25,7 @@ Tout tient dans `index.html`, sans installation ni compilation. Ouvrez-le dans C
 
 ## Données
 
-Les prénoms et la progression restent dans le navigateur de l'appareil. Rien n'est envoyé dans ce dépôt.
+Les prénoms, la progression et les cartes gagnées restent dans le navigateur de l'appareil. Rien n'est envoyé dans ce dépôt.
 
 ## État
 
