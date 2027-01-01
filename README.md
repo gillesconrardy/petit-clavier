@@ -4,17 +4,18 @@ Un calendrier de cartes à collectionner pour encourager les enfants à faire le
 
 ## Comment ça marche
 
-- Chaque date de l'année a sa carte, dans l'univers choisi : Espace, Animaux ou Briques (365 cartes par univers).
-- Quand l'enfant a fait une bonne leçon de piano, il touche « J'ai fait ma leçon ! » et retourne la carte du jour, qui joue sa petite mélodie.
-- Le calendrier montre le mois, avec les cartes gagnées. Une carte gagnée se revoit en grand d'un toucher.
-- Un jour passé peut être retourné après un petit calcul réservé aux parents.
+- Quand l'enfant a fait une bonne leçon de piano, il touche « J'ai fait ma leçon ! » et retourne une carte, qui joue sa petite mélodie.
+- Il peut tirer plusieurs cartes par jour (3 par défaut, réglable). Chaque carte est tirée au hasard parmi celles qu'il n'a pas encore, dans l'univers choisi : Espace, Animaux ou Briques (365 cartes par univers).
+- Le calendrier montre le mois, avec les cartes gagnées chaque jour. Un album rassemble toute la collection.
+- Un jour passé resté vide peut recevoir une carte après un petit calcul réservé aux parents.
 
 L'application ne vérifie pas que la leçon a été faite : c'est l'enfant, ou un parent, qui le confirme.
 
 ## Espace parents
 
+- régler le nombre de cartes par jour ;
 - exiger qu'un parent valide chaque carte ;
-- remettre la carte du jour face cachée ;
+- retirer la dernière carte du jour ;
 - ajouter un enfant, effacer les cartes ou supprimer un profil.
 
 ## Utilisation
@@ -23,7 +24,7 @@ Tout tient dans `index.html`, sans installation ni compilation. Ouvrez-le dans u
 
 ## Données
 
-Les prénoms et les cartes retournées restent dans le navigateur de l'appareil. Rien n'est envoyé dans ce dépôt.
+Les prénoms et les cartes gagnées restent dans le navigateur de l'appareil. Rien n'est envoyé dans ce dépôt.
 
 ## Historique
 

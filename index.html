@@ -1018,42 +1018,61 @@ function drawScore(box, R, L, bars, hand, from, to) {
 }
 
 // ===== Calendrier de cartes : remplace les leçons. Une carte par jour de l'année, à retourner après une bonne leçon de piano =====
-document.head.insertAdjacentHTML('beforeend', '<style>.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}@media (min-width:600px){.calg{gap:8px}}.cd{position:relative;min-width:0}.cd>b{position:absolute;z-index:1;left:2px;top:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:rgba(11,15,34,.85);color:#fff;font-size:11px;line-height:18px;text-align:center;pointer-events:none}.cv{aspect-ratio:300/420;min-width:0;border-radius:8px;border:2px dashed var(--control);background:none;color:var(--muted);font-weight:700;font-size:var(--sub);padding:0;cursor:pointer}.cv:disabled{border-style:solid;border-color:var(--line);cursor:default}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}@media (min-width:600px){.calg{gap:8px}}.cd{position:relative;min-width:0}.cd>b{position:absolute;z-index:1;left:2px;top:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:rgba(11,15,34,.85);color:#fff;font-size:11px;line-height:18px;text-align:center;pointer-events:none}.cv{aspect-ratio:300/420;min-width:0;border-radius:8px;border:2px dashed var(--control);background:none;color:var(--muted);font-weight:700;font-size:var(--sub);padding:0;cursor:pointer}.cv:disabled{border-style:solid;border-color:var(--line);cursor:default}.cd>i{position:absolute;z-index:1;right:2px;bottom:2px;padding:0 5px;height:18px;border-radius:9px;background:#FFC533;color:#141B34;font:700 11px/18px system-ui;pointer-events:none}</style>');
 const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 const ymd = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
 const calOf = (k) => k.cal || (k.cal = {});
 // la carte d'une date : le numéro du jour dans l'année, dans l'univers choisi
 const cardOn = (k, ds) => { const d = new Date(ds + 'T12:00:00'), n = Math.round((d - new Date(d.getFullYear(), 0, 1, 12)) / 864e5); return CARDS.of(k.uni || 'espace')[Math.min(364, n)]; };
 let calM = -1;
+// Plusieurs cartes par jour : chaque tirage donne au hasard une carte pas encore gagnée, rangée à la date du jour
+const onDay = (k, ds) => cardsOf(k).filter((c) => c.d === ds && CARDS.byId(c.id));
+const maxDay = () => (S.set.max === undefined ? 3 : S.set.max); // 0 : sans limite
+function migrate(k) { // reprend les cartes des versions précédentes
+  let ch = false; cardsOf(k).forEach((c) => { if (!c.seen) { c.seen = true; ch = true; } });
+  Object.keys(k.cal || {}).forEach((ds) => { const c0 = cardOn(k, ds), c = has(k, c0.id, 0) ? draw(k) : c0; if (!onDay(k, ds).length && c) k.cards.push({ id: c.id, t: 0, d: ds, seen: true }); });
+  if (k.cal) { delete k.cal; ch = true; } if (ch) save(k);
+}
+function draw(k) { for (const u of [k.uni, ...CARDS.ORDER.filter((x) => x !== k.uni)]) { const pool = CARDS.of(u).filter((c) => !has(k, c.id, 0)); if (pool.length) return pool[Math.floor(Math.random() * pool.length)]; } return null; }
 VIEWS.accueil = function () {
-  const k = kid(); if (!k) return go('nouveau'); if (!k.uni) return go('univers'); view.passive = true;
-  const now = new Date(), Y = now.getFullYear(), td = day(), cal = calOf(k); if (calM < 0) calM = now.getMonth();
-  const M = calM, first = (new Date(Y, M, 1).getDay() + 6) % 7, nb = new Date(Y, M + 1, 0).getDate(), got = Object.keys(cal).filter((d) => d.startsWith(Y + '-')).length, tc = cardOn(k, td), done = !!cal[td];
-  let st = 0; for (let i = done ? 0 : -1; cal[day(addDays(i))]; i--) st++;
+  const k = kid(); if (!k) return go('nouveau'); if (!k.uni) return go('univers'); view.passive = true; migrate(k);
+  const now = new Date(), Y = now.getFullYear(), td = day(); if (calM < 0) calM = now.getMonth();
+  const M = calM, first = (new Date(Y, M, 1).getDay() + 6) % 7, nb = new Date(Y, M + 1, 0).getDate(), all = cardsOf(k).filter((c) => CARDS.byId(c.id)), got = all.filter((c) => String(c.d).startsWith(Y + '-')).length, days = new Set(all.map((c) => c.d));
+  const today = onDay(k, td), n = today.length, mx = maxDay(), more = !mx || n < mx, last = today[n - 1];
+  let st = 0; for (let i = n ? 0 : -1; days.has(day(addDays(i))); i--) st++;
   let cells = '<span></span>'.repeat(first);
-  for (let d = 1; d <= nb; d++) { const ds = ymd(Y, M, d); cells += cal[ds] || ds === td ? `<div class="cd"><b>${d}</b>${CARDS.html(cardOn(k, ds), 0, !cal[ds])}</div>` : `<button class="cv" data-d="${ds}"${ds > td ? ' disabled' : ''} aria-label="${d} ${MOIS[M]}${ds < td ? ', carte pas encore retournée' : ''}">${d}</button>`; }
+  for (let d = 1; d <= nb; d++) {
+    const ds = ymd(Y, M, d), l = onDay(k, ds), c = l[l.length - 1];
+    cells += c ? `<div class="cd" data-d="${ds}"><b>${d}</b>${CARDS.html(CARDS.byId(c.id), c.t || 0)}${l.length > 1 ? `<i>×${l.length}</i>` : ''}</div>` : ds === td ? `<div class="cd"><b>${d}</b>${CARDS.html(CARDS.of(k.uni)[0], 0, true)}</div>` : `<button class="cv" data-d="${ds}"${ds > td ? ' disabled' : ''} aria-label="${d} ${MOIS[M]}${ds < td ? ', pas encore de carte' : ''}">${d}</button>`;
+  }
   app.innerHTML = `<div class="row between"><span style="font-size:var(--t2);font-weight:700">Calendrier de piano</span><div class="row">${S.kids.length > 1 ? `<label class="lab" for="qui">Qui joue ?</label><select id="qui">${S.kids.map((x) => `<option value="${esc(x.id)}"${x === k ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}<button class="btn" id="par">Espace parents</button></div></div>
-    <section class="hero"><div style="display:flex;flex-direction:column;gap:8px"><h1>Bonjour ${esc(k.name)} !</h1><p class="lab">${esc(now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><p style="font-size:var(--t3);font-weight:700">${done ? 'Carte du jour retournée ✓ À demain !' : 'As-tu fait une bonne leçon de piano ?'}</p>${done ? '' : '<button class="btn big" id="ok">J\'ai fait ma leçon !</button>'}</div>
-    <div class="hcard">${done ? CARDS.html(tc, 0) : `<div class="wait">${CARDS.html(tc, 0, true)}</div>`}<span class="lab">${done ? 'Ta carte du jour' : 'Ta carte t\'attend'}</span></div></section>
+    <section class="hero"><div style="display:flex;flex-direction:column;gap:8px"><h1>Bonjour ${esc(k.name)} !</h1><p class="lab">${esc(now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><p style="font-size:var(--t3);font-weight:700">${!n ? 'As-tu fait une bonne leçon de piano ?' : more ? `${n} carte${n > 1 ? 's' : ''} aujourd'hui. Encore une ?` : `${n} carte${n > 1 ? 's' : ''} aujourd'hui ✓ À demain !`}</p>${more ? `<button class="btn big" id="ok">${n ? 'Tirer une autre carte' : 'J\'ai fait ma leçon !'}</button>` : ''}</div>
+    <div class="hcard">${last ? CARDS.html(CARDS.byId(last.id), last.t || 0) : `<div class="wait">${CARDS.html(CARDS.of(k.uni)[0], 0, true)}</div>`}<span class="lab">${last ? 'Ta dernière carte' : 'Ta carte t\'attend'}</span></div></section>
     <section class="card"><div class="row between"><div class="row" style="flex-wrap:nowrap"><button class="ic" id="mm" aria-label="Mois précédent"${M ? '' : ' disabled'}>${BACK}</button><h2 style="min-width:152px;text-align:center">${MOIS[M]} ${Y}</h2><button class="ic" id="mp" aria-label="Mois suivant"${M < 11 ? '' : ' disabled'} style="transform:scaleX(-1)">${BACK}</button></div><button class="btn" id="uni">Changer d'univers</button></div>
     <div class="calg" aria-hidden="true">${'LMMJVSD'.split('').map((c) => `<span class="lab" style="text-align:center">${c}</span>`).join('')}</div><div class="calg">${cells}</div>
-    <div class="row" style="flex-wrap:nowrap"><div class="stat"><b>${got}</b><span class="lab">carte${got > 1 ? 's' : ''} en ${Y}</span></div><div class="stat"><b>${st}</b><span class="lab">jour${st > 1 ? 's' : ''} de suite</span></div></div></section>`;
-  const ask = (ds) => { const flip = () => go('carte', ds); if (ds !== td || S.set.ask) return gate(flip); dialog(`<h2>As-tu fait une bonne leçon de piano aujourd'hui ?</h2><div class="row"><button class="btn pri" value="oui">Oui !</button><button class="btn" value="non">Pas encore</button></div>`, (v) => { if (v === 'oui') setTimeout(flip); }); };
+    <div class="row" style="flex-wrap:nowrap"><div class="stat"><b>${got}</b><span class="lab">carte${got > 1 ? 's' : ''} en ${Y}</span></div><div class="stat"><b>${st}</b><span class="lab">jour${st > 1 ? 's' : ''} de suite</span></div></div><button class="btn" id="alb">Mon album : ${all.length} carte${all.length > 1 ? 's' : ''}</button></section>`;
+  const ask = (ds) => { const flip = () => go('carte', ds); if (ds !== td || S.set.ask) return gate(flip); dialog(`<h2>${n ? 'As-tu encore bien travaillé ton piano ?' : 'As-tu fait une bonne leçon de piano aujourd\'hui ?'}</h2><div class="row"><button class="btn pri" value="oui">Oui !</button><button class="btn" value="non">Pas encore</button></div>`, (v) => { if (v === 'oui') setTimeout(flip); }); };
   on('#ok', () => ask(td)); on('.cv', (b) => ask(b.dataset.d));
-  $$('.tc', app).forEach((c) => { if ($('.hcard', app).contains(c)) shine(c); c.addEventListener('click', () => (c.classList.contains('down') ? ask(td) : zoom(c.dataset.card, 0))); });
-  on('#mm', () => { calM--; go('accueil'); }); on('#mp', () => { calM++; go('accueil'); }); on('#uni', () => go('univers')); on('#par', () => gate(() => go('parents')));
+  $$('.tc', app).forEach((c) => { const cell = c.closest('.cd'); if (!cell) shine(c); c.addEventListener('click', () => { if (c.classList.contains('down')) return ask(td); const l = cell ? onDay(k, cell.dataset.d) : []; if (l.length > 1) return go('jour', cell.dataset.d); const x = l[0] || last; zoom(x.id, x.t || 0); }); });
+  on('#mm', () => { calM--; go('accueil'); }); on('#mp', () => { calM++; go('accueil'); }); on('#uni', () => go('univers')); on('#alb', () => go('album')); on('#par', () => gate(() => go('parents')));
   on('#qui', (e) => { S.cur = e.value; save(); go('accueil'); }, 'change');
 };
-VIEWS.carte = function (ds) { // la carte d'un jour, à retourner
-  const k = kid(), c = cardOn(k, ds);
+VIEWS.carte = function (ds) { // une carte tirée au hasard, à retourner
+  const k = kid(), c = draw(k);
+  if (!c) { app.innerHTML = `<div class="show"><h1 style="text-align:center">Tu as toutes les cartes, bravo !</h1><button class="btn pri" id="ho">Voir mon calendrier</button></div>`; return on('#ho', () => go('accueil')); }
   app.innerHTML = `<div class="show"><h1 style="text-align:center" id="ct">Bravo ! Touche ta carte !</h1>${CARDS.html(c, 0, true)}<div class="row" id="cb" style="justify-content:center;visibility:hidden"><button class="btn pri" id="ho">Voir mon calendrier</button></div></div>`;
   const el = $('.tc', app); shine(el);
   el.addEventListener('click', () => {
     if (!el.classList.contains('down')) return cardTune(el);
-    el.classList.remove('down'); el.classList.add('new'); el.setAttribute('aria-label', c.n + ', ' + c.t); calOf(k)[ds] = 1; save(k); setTimeout(() => el.classList.remove('new'), 1150);
+    el.classList.remove('down'); el.classList.add('new'); el.setAttribute('aria-label', c.n + ', ' + c.t); cardsOf(k).push({ id: c.id, t: 0, d: ds, seen: true }); save(k); setTimeout(() => el.classList.remove('new'), 1150);
     setTimeout(() => { if (view.name !== 'carte') return; cardTune(el); $('#ct').textContent = (c.or ? 'Légende ! Voici ' : 'Voici ') + c.n + ' !'; $('#live').textContent = c.n; $('#cb').style.visibility = 'visible'; }, calm.matches ? 0 : 600);
   });
   on('#ho', () => go('accueil'));
+};
+VIEWS.jour = function (ds) { // toutes les cartes tirées un même jour
+  const k = kid(), l = onDay(k, ds);
+  app.innerHTML = `<div class="row"><button class="ic" id="back" aria-label="Retour au calendrier">${BACK}</button><div class="grow"><h1>${esc(new Date(ds + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</h1><p class="sub">${l.length} cartes tirées ce jour-là</p></div></div><div class="album">${l.map((c) => CARDS.html(CARDS.byId(c.id), c.t || 0)).join('')}</div>`;
+  $$('.album .tc', app).forEach((el, i) => { shine(el); el.addEventListener('click', () => zoom(l[i].id, l[i].t || 0)); }); on('#back', () => go('accueil'));
 };
 VIEWS.univers = function () {
   const k = kid();
@@ -1064,7 +1083,7 @@ VIEWS.nouveau = function (edit) {
   const k = edit || null; view.passive = !k;
   app.innerHTML = `<div class="row">${S.kids.length ? `<button class="ic" id="back" aria-label="Retour">${BACK}</button>` : ''}<h1>${k ? 'Modifier le prénom' : S.kids.length ? 'Ajouter un enfant' : 'Bienvenue dans le calendrier de piano'}</h1></div>
     <form class="card" id="f"><div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="nom">Prénom de l'enfant</label><input type="text" id="nom" maxlength="20" autocomplete="off" required value="${k ? esc(k.name) : ''}"></div><div class="row"><button class="btn pri">${k ? 'Enregistrer' : 'Commencer'}</button></div></form>
-    <p class="sub">Le prénom et les cartes retournées sont enregistrés ${esc(saveNote)}.</p>`;
+    <p class="sub">Le prénom et les cartes gagnées sont enregistrés ${esc(saveNote)}.</p>`;
   on('#back', () => go(k ? 'parents' : 'accueil'));
   on('#f', (e, ev) => {
     ev.preventDefault(); const name = $('#nom').value.trim(); if (!name) return;
@@ -1074,15 +1093,18 @@ VIEWS.nouveau = function (edit) {
   }, 'submit');
 };
 VIEWS.parents = function () {
-  const k = kid(); if (!k) return go('nouveau'); const n = Object.keys(calOf(k)).length, td = day();
+  const k = kid(); if (!k) return go('nouveau'); migrate(k); const n = cardsOf(k).length, td = day(), tl = onDay(k, td);
   app.innerHTML = `<div class="row"><button class="ic" id="back" aria-label="Retour au calendrier">${BACK}</button><h1 class="grow" style="min-width:200px">Espace parents</h1><div class="seg" role="group" aria-label="Enfant">${S.kids.map((x) => `<button data-k="${esc(x.id)}" aria-pressed="${x === k}">${esc(x.name)}</button>`).join('')}</div><button class="btn" id="add">Ajouter un enfant</button></div>
-    <section class="card"><h2>Réglages</h2><div class="set" style="flex-wrap:nowrap"><span><b>Un parent valide chaque carte</b><br><span class="sub">Sinon, l'enfant confirme lui-même qu'il a fait sa leçon</span></span>${sw('ask', S.set.ask, 'Un parent valide chaque carte')}</div><p class="sub">Pour retourner la carte d'un jour passé, touchez ce jour dans le calendrier : un calcul réservé aux parents est demandé.</p></section>
-    <section class="card"><h2>Profil de ${esc(k.name)}</h2><p>${n} carte${n > 1 ? 's' : ''} retournée${n > 1 ? 's' : ''}. Enregistré ${esc(saveNote)}.</p><div class="row"><button class="btn" id="ed">Modifier le prénom</button>${calOf(k)[td] ? '<button class="btn" id="un">Remettre la carte du jour face cachée</button>' : ''}<button class="btn warn" id="rz">Effacer les cartes retournées</button><button class="btn warn" id="de">Supprimer le profil</button></div></section>`;
+    <section class="card"><h2>Réglages</h2><div class="set"><span><b>Cartes par jour</b><br><span class="sub">Le nombre de cartes que l'enfant peut tirer chaque jour</span></span><div class="row"><button class="ic" id="lm" aria-label="Réduire">−</button><b id="lv" style="min-width:104px;text-align:center"></b><button class="ic" id="lp" aria-label="Augmenter">+</button></div></div>
+    <div class="set" style="flex-wrap:nowrap"><span><b>Un parent valide chaque carte</b><br><span class="sub">Sinon, l'enfant confirme lui-même qu'il a fait sa leçon</span></span>${sw('ask', S.set.ask, 'Un parent valide chaque carte')}</div><p class="sub">Pour donner une carte à un jour passé resté vide, touchez ce jour dans le calendrier : un calcul réservé aux parents est demandé.</p></section>
+    <section class="card"><h2>Profil de ${esc(k.name)}</h2><p>${n} carte${n > 1 ? 's' : ''} gagnée${n > 1 ? 's' : ''}. Enregistré ${esc(saveNote)}.</p><div class="row"><button class="btn" id="ed">Modifier le prénom</button>${tl.length ? '<button class="btn" id="un">Retirer la dernière carte du jour</button>' : ''}<button class="btn warn" id="rz">Effacer toutes les cartes</button><button class="btn warn" id="de">Supprimer le profil</button></div></section>`;
+  const lim = () => { const m = maxDay(); $('#lv').textContent = m ? m + (m > 1 ? ' cartes' : ' carte') : 'Sans limite'; }; lim();
+  on('#lm', () => { const m = maxDay(); S.set.max = m === 0 ? 10 : Math.max(1, m - 1); save(); lim(); }); on('#lp', () => { const m = maxDay(); S.set.max = m === 0 || m >= 10 ? 0 : m + 1; save(); lim(); });
   on('#ask', (b) => { S.set.ask = !S.set.ask; b.setAttribute('aria-checked', S.set.ask); save(); });
   on('[data-k]', (b) => { S.cur = b.dataset.k; save(); go('parents'); }); on('#back', () => go('accueil')); on('#add', () => go('nouveau')); on('#ed', () => go('nouveau', k));
-  on('#un', () => { delete calOf(k)[td]; save(k); go('parents'); });
+  on('#un', () => { k.cards.splice(k.cards.lastIndexOf(tl[tl.length - 1]), 1); save(k); go('parents'); });
   const sure = (t, b, fn) => dialog(`<h2>${t}</h2><p>Cette action est définitive.</p><div class="row"><button class="btn" value="non">Annuler</button><button class="btn warn" value="oui">${b}</button></div>`, (v) => { if (v === 'oui') setTimeout(fn); });
-  on('#rz', () => sure(`Effacer toutes les cartes retournées de ${esc(k.name)} ?`, 'Effacer', () => { k.cal = {}; save(k); go('parents'); }));
+  on('#rz', () => sure(`Effacer toutes les cartes de ${esc(k.name)} ?`, 'Effacer', () => { k.cards = []; save(k); go('parents'); }));
   on('#de', () => sure(`Supprimer le profil de ${esc(k.name)} ?`, 'Supprimer', () => { S.kids = S.kids.filter((x) => x !== k); S.cur = S.kids[0] ? S.kids[0].id : null; save(); if (sync) sync.del(k.id); go(S.kids.length ? 'parents' : 'nouveau'); }));
 };
 
