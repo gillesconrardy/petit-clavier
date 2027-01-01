@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Petit Clavier</title>
-<meta name="claude:search" content="Application pour apprendre le piano aux enfants. L'enfant joue sur un vrai piano écouté au micro, ou sur un clavier MIDI, et l'application dit si la note est juste. Trois façons de jouer selon l'âge : touches de couleur, notes qui tombent, partition à deux mains. Une carte illustrée à collectionner par jour joué, parcours, morceaux, étoiles et espace parents.">
+<title>Calendrier de piano</title>
+<meta name="claude:search" content="Application pour apprendre le piano aux enfants. L'enfant joue sur un vrai piano écouté au micro, ou sur un clavier MIDI, et l'application dit si la note est juste. Trois façons de jouer selon l'âge : touches de couleur, notes qui tombent, partition à deux mains. Une carte illustrée à collectionner par jour joué, parcours, morceaux à écouter puis à jouer, étoiles et espace parents.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E%F0%9D%84%A2&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
 <style>
@@ -75,7 +75,7 @@ dialog::backdrop{background:rgba(10,14,27,.6)}dialog form{display:flex;flex-dire
 .tc-plate{position:absolute;left:5cqw;right:5cqw;bottom:5cqw;padding:2cqw 4cqw;border-radius:4cqw;background:rgba(11,15,34,.86);border:1.500px solid var(--a);text-align:left;color:#fff;display:block}
 .tc-nm{display:block;font:400 8.800cqw/1.050 var(--disp);background:linear-gradient(180deg,#fff 30%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
 .tc-ty{display:block;font:600 4.200cqw/1.400 var(--font);color:#D7DDF3}.tc-staff{display:block;width:100%;height:10cqw;color:var(--a)}.tc-n.on{color:#fff}
-.tc-pw{display:block;font:500 4cqw/1.300 var(--font);padding-right:13cqw}.tc-no{position:absolute;right:4cqw;bottom:2.500cqw;font:700 4cqw/1.300 var(--font);color:var(--a)}
+.tc-pw{display:block;font:500 4cqw/1.300 var(--font);padding-right:17cqw}.tc-no{position:absolute;right:4cqw;bottom:2.500cqw;font:700 4cqw/1.300 var(--font);color:var(--a)}
 .tc.new .tc-in{animation:tcp 1.100s cubic-bezier(.2,.9,.3,1)}@keyframes tcp{0%{transform:scale(1) rotateY(180deg)}35%{transform:scale(1.120) rotateY(180deg)}100%{transform:scale(1) rotateY(360deg)}}
 /* Album et carte du jour */
 .hcard{width:clamp(148px,19vw,208px);flex:none;align-self:center;display:flex;flex-direction:column;gap:8px;text-align:center}.hcard .lab{color:#fff}
@@ -142,6 +142,14 @@ dialog::backdrop{background:rgba(10,14,27,.6)}dialog form{display:flex;flex-dire
 .fb{border-radius:12px;padding:12px 16px;background:var(--soft);font-weight:600}
 .chart{display:flex;gap:12px;height:200px;align-items:flex-end;list-style:none}.chart li{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:var(--sub);font-weight:600}.chart i{width:100%;min-height:4px;background:var(--accent);border-radius:8px 8px 0 0}.chart .z i{background:var(--control)}
 .set{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+/* Programme */
+.unit{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 16px}
+.unit summary{min-height:56px;display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:700;list-style:none}.unit summary::-webkit-details-marker{display:none}
+.days{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));padding:0 0 16px;list-style:none}
+.dayb{width:100%;min-height:64px;border:1px solid var(--control);background:var(--surface);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer}
+.dayb .n{width:40px;height:40px;flex:none;border-radius:50%;border:2px solid var(--control);display:flex;align-items:center;justify-content:center;font-size:var(--sub);font-weight:700}
+.dayb.done .n{background:var(--ok);border-color:var(--ok);color:var(--surface)}.dayb.now{border:3px solid var(--accent)}.dayb.now .n{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ic:disabled{opacity:.4;cursor:not-allowed}
 </style>
 
 <script>
@@ -182,7 +190,66 @@ const EX = [
     lh: 'C3:4 | G3:4 | C3:4 | G3:4 | C3:4 | G3:4 | C3:4 | G3:2 C3:2' }
 ];
 const STEPS = EX.filter((e) => e.step);
+EX.push(
+  { id: 'pains', title: 'Petits pains chauds', level: 'Facile', color: '#F2832B', rh: 'E4:2 D4:2 | C4:4 | E4:2 D4:2 | C4:4 | C4 C4 C4 C4 | D4 D4 D4 D4 | E4:2 D4:2 | C4:4' },
+  { id: 'mary', title: 'Marie avait un agneau', level: 'Facile', color: '#F5C518', rh: 'E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4' },
+  { id: 'tabac', title: 'J\'ai du bon tabac', level: 'Facile', color: '#3D5FD9', rh: 'C4 D4 E4 C4 | D4:2 D4 E4 | F4:2 F4:2 | E4:2 E4:2 | C4 D4 E4 C4 | D4:2 D4 E4 | F4:2 G4:2 | C4:4' },
+  { id: 'jean', title: 'Petit Jean', level: 'Facile', color: '#2BA6C9', rh: 'G4 E4 E4:2 | F4 D4 D4:2 | C4 D4 E4 F4 | G4 G4 G4:2 | G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | C4:4' },
+  { id: 'pont', title: 'Sur le pont d\'Avignon', level: 'Moyen', color: '#D93A40', rh: 'C4 C4 C4:2 | D4 D4 D4:2 | E4 F4 G4 C4 | B3 C4 D4 G3 | C4 C4 C4:2 | D4 D4 D4:2 | E4 F4 G4 C4 | D4 B3 C4:2' },
+  { id: 'ferme', title: 'Dans la ferme de Mathurin', level: 'Moyen', color: '#3FA65A', rh: 'F4 F4 F4 C4 | D4 D4 C4:2 | A4 A4 G4 G4 | F4:4 | F4 F4 F4 C4 | D4 D4 C4:2 | A4 A4 G4 G4 | F4:4' },
+  { id: 'londres', title: 'Le pont de Londres', level: 'Moyen', color: '#8A4FD3', rh: 'G4:1.5 A4:.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2 | G4:1.5 A4:.5 G4 F4 | E4 F4 G4:2 | D4:2 G4:2 | E4 C4:3' },
+  { id: 'alouette', title: 'Alouette', level: 'Moyen', color: '#F2832B', rh: 'C4:1.5 D4:.5 E4 E4 | D4:.5 C4:.5 D4:.5 E4:.5 C4 G3 | C4:1.5 D4:.5 E4 E4 | D4:.5 C4:.5 D4:.5 E4:.5 C4:2' },
+  { id: 'vent', title: 'Vive le vent', level: 'Moyen', color: '#D93A40', rh: 'E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4:1.5 F4:.5 | F4 E4 E4 E4:.5 E4:.5 | E4 D4 D4 E4 | D4:2 G4:2 | E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4:1.5 F4:.5 | F4 E4 E4 E4:.5 E4:.5 | G4 G4 F4 D4 | C4:4' },
+  { id: 'camptown', title: 'La course de Camptown', level: 'Moyen', color: '#F5C518', rh: 'G4 G4 E4 G4 | A4 G4 E4:2 | E4 D4:3 | E4 D4:3 | G4 G4 E4 G4 | A4 G4 E4:2 | D4:2 E4 D4 | C4:4' },
+  { id: 'yankee', title: 'Yankee Doodle', level: 'Moyen', color: '#3D5FD9', rh: 'C4 C4 D4 E4 | C4 E4 D4 G3 | C4 C4 D4 E4 | C4:2 B3:2 | C4 C4 D4 E4 | F4 E4 D4 C4 | B3 G3 A3 B3 | C4:2 C4:2' },
+  { id: 'venceslas', title: 'Le bon roi Venceslas', level: 'Moyen', color: '#2BA6C9', rh: 'C4 C4 C4 D4 | C4 C4 G3:2 | A3 G3 A3 B3 | C4:2 C4:2 | C4 C4 C4 D4 | C4 C4 G3:2 | A3 G3 A3 B3 | C4:2 C4:2' }
+);
+// Main gauche automatique : une basse par mesure, choisie d'après les notes de la mélodie
+const bass = (rh) => rh.split('|').map((b) => { const sc = { C: 0, F: 0, G: 0 }; b.trim().split(/\s+/).forEach((x) => { const d = Number(x.split(':')[1] || 1); if ('CEG'.includes(x[0])) sc.C += d; if ('FAC'.includes(x[0])) sc.F += d; if ('GBD'.includes(x[0])) sc.G += d; }); return (sc.G > sc.C && sc.G >= sc.F ? 'G3' : sc.F > sc.C ? 'F3' : 'C3') + ':4'; }).join(' | ');
+EX.forEach((e) => { if (e.level && !e.lh) e.lh = bass(e.rh); });
 const SONGS = EX.filter((e) => e.level);
+// ===== Programme d'un an : 365 leçons, une par jour =====
+const PLAN = (() => {
+  let sd = 4721; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, pick = (a) => a[Math.floor(rnd() * a.length)];
+  const nn = (i) => 'CDEFGAB'[((i % 7) + 7) % 7] + (4 + Math.floor(i / 7)), song = (id) => EX.find((e) => e.id === id);
+  const RY = { q: ['1 1 1 1'], h: ['2 2', '1 1 2', '2 1 1', '1 1 1 1'], e: ['.5 .5 1 1 1', '1 1 .5 .5 1', '.5 .5 .5 .5 2', '1 .5 .5 2'], p: ['1.5 .5 2', '1.5 .5 1 1', '3 1', '2 1 1'] };
+  // unité : titre, main (d, g ou 2), note la plus basse, la plus haute (0 = Do du milieu), saut maximal (0 = accords brisés), rythmes
+  const U = [['Do, Ré, Mi', 'd', 0, 2, 1, 'q'], ['Fa et Sol', 'd', 0, 4, 1, 'q'], ['Les blanches', 'd', 0, 4, 1, 'h'], ['Main gauche : Do, Ré, Mi', 'g', -7, -5, 1, 'h'], ['La, Si et Do aigu', 'd', 0, 7, 1, 'h'], ['Main gauche : Fa et Sol', 'g', -7, -3, 1, 'h'], ['Les sauts', 'd', 0, 4, 2, 'h'], ['Les croches', 'd', 0, 4, 1, 'he'], ['Toute la gamme', 'd', 0, 7, 2, 'h'], ['Main gauche : toute la gamme', 'g', -7, 0, 1, 'h'], ['Les deux mains', '2', 0, 4, 1, 'h'], ['Les notes pointées', 'd', 0, 7, 1, 'hp'], ['Les grands sauts', 'd', 0, 7, 3, 'h'],
+    ['Croches et sauts', 'd', 0, 7, 2, 'he'], ['Main gauche agile', 'g', -7, 0, 2, 'he'], ['Deux mains : toute la gamme', '2', 0, 7, 2, 'h'], ['Les accords brisés', 'd', 0, 7, 0, 'h'], ['Sous le Do', 'd', -3, 4, 2, 'h'], ['Rythmes mélangés', 'd', 0, 7, 2, 'hep'], ['Deux mains en croches', '2', 0, 7, 1, 'he'], ['Main gauche : grands sauts', 'g', -7, 0, 3, 'h'], ['Longues mélodies', 'd', 0, 7, 2, 'hep'], ['Deux mains : les sauts', '2', 0, 7, 3, 'h'], ['Grave et aigu', 'd', -3, 7, 2, 'he'], ['Deux mains : rythmes mélangés', '2', 0, 7, 2, 'hep'], ['Vers le grand concert', '2', -3, 7, 3, 'hep']];
+  const SG = ['pains', 'mary', 'frere', 'lune', 'tabac', 'jean', 'maman', 'joie', 'pont', 'ferme', 'londres', 'alouette', 'vent', 'camptown', 'yankee', 'venceslas', 'frere', 'lune', 'maman', 'tabac', 'pont', 'alouette', 'vent', 'yankee', 'camptown', 'londres'];
+  const tune = (u, bars, simple) => {
+    const lo = u[2], hi = u[3], st = u[4], T = lo <= 0 && hi >= 2 ? 0 : lo, pats = simple ? ['1 1 1 1', '2 2', '1 1 2'] : [...u[5]].flatMap((c) => RY[c]), A = [0, 2, 4, 7], out = []; let i = T, ai = 0;
+    for (let b = 0; b < bars - 1; b++) out.push(pick(pats).split(' ').map((d) => {
+      const s = nn(i) + (d === '1' ? '' : ':' + d);
+      if (!st) { ai += ai === 0 ? 1 : ai === 3 ? -1 : pick([-1, 1]); i = A[ai]; }
+      else { let n = rnd() < 0.12 ? i : i + pick([-1, 1]) * (1 + Math.floor(rnd() * st)); if (n < lo || n > hi) n = i + (n < lo ? 1 : -1) * (1 + Math.floor(rnd() * st)); i = Math.max(lo, Math.min(hi, n)); }
+      return s;
+    }).join(' '));
+    out.push(`${nn(T + 2)} ${nn(T + 1)} ${nn(T)}:2`);
+    return out.join(' | ');
+  };
+  const out = [];
+  U.forEach((u, ui) => {
+    const ba = ui > 7 ? 6 : 4, bb = ui > 7 ? 8 : 6;
+    for (let d = 1; d <= 14; d++) {
+      const n = out.length + 1, l = { id: 'j' + n, n, unit: ui, ut: u[0] };
+      if (d === 7) { const s = song(SG[ui]); Object.assign(l, { title: s.title + (ui > 15 ? ' (reprise)' : ''), kind: 'Morceau', song: s.id, rh: s.rh, lh: s.lh }); }
+      else {
+        const src = d === 6 && ui ? U[ui - 1] : u, t = tune(src, d === 13 ? bb + 2 : d < 7 ? ba : bb, d === 14);
+        l.title = d === 6 ? 'Révision : ' + src[0] : d === 13 ? 'Défi : ' + u[0] : d === 14 ? 'Jeu de rythme' : u[0] + ' · ' + (d < 6 ? d : d - 2);
+        l.kind = d === 6 ? 'Révision' : d === 13 ? 'Défi' : d === 14 ? 'Rythme' : 'Leçon'; if (d === 14) l.rhythm = 1;
+        if (src[1] === 'g') l.lh = t; else { l.rh = t; if (src[1] === '2') l.lh = bass(t); }
+      }
+      out.push(l);
+    }
+  });
+  const f = song('joie'); out.push({ id: 'j365', n: 365, unit: 25, ut: 'Le grand concert', title: 'Le grand concert : ' + f.title, kind: 'Concert', song: 'joie', rh: f.rh, lh: f.lh });
+  return out;
+})();
+EX.push(...PLAN);
+let home = 'accueil', PG = 0;
+// La leçon du jour : une seule par jour ; les suivantes peuvent être écoutées à l'avance
+const canPlay = (k, ex) => !ex.n || S.set.unlock || ex.n - 1 < (k.n || 0) || (ex.n - 1 === (k.n || 0) && k.ld !== day());
 const exOf = (id) => EX.find((e) => e.id === id);
 const MODES = { petit: '4-5 ans', moyen: '6-8 ans', grand: '9 ans et plus' };
 
@@ -336,6 +403,47 @@ const CARDS = (() => {
   b('Papillon Pixel', 'Ailes en mosaïque', 'Il vole de brique en brique.', 'G4 B4 D5 B4 G4', ['#1E5C2F', '#5FC74A', '#FFF1A6'], '.pp..k. pppp..k pscpp.k pccspp. pscsppy ppssppk .pppppe ..ooooy .ooyook ooyryoy .oyyook .oooo.y ..oo..k');
   b('Kraken Do', 'Terreur des bains', 'Il attrape les notes du fond.', 'C3 C4 B3 A3 G3', ['#06163F', '#1E4FA8', '#22C3E6'], '....ppp ..ppppp .pppppp .ppsppp .pwwppp .pwkppp .pwwppp .pppppp ..pppkk ..ppppp p.pp.pp p.p.p.p ppp.p.p .s..s.s');
   add('briques', 'Titan d\'Or', 'Bâtisseur de légende', 'Une brique par jour, et la ville est en or.', 'C4 D4 E4 F4 G4 A4 B4 C5', () => bg.briques('#5C2A08', '#E88A12', '#FFE27A') + rays(150, 180, 28, '#fff', 0.2) + mosaique({ or: 1, g: 'y..y..y yy.yyyy .yyyyyy .ykkkyy .ykekyy .ykkkyy .yyyyyy ..ynkkn .ywwwww yyyyyyy yyyywww yy.yweo yy.ywww nn.yyyy ..yy.yy' }), 1);
+  { // Suite de la collection : 365 cartes par univers, une par jour pendant un an
+    let s2 = 90210; const r2 = () => (s2 = s2 * 16807 % 2147483647) / 2147483647, p2 = (x) => x[Math.floor(r2() * x.length)], ch = (p) => r2() < p;
+    const MUS = [['Tempo', 'Ne perd jamais le rythme.'], ['Rondo', 'Revient toujours au refrain.'], ['Allegro', 'Joue vite et avec le sourire.'], ['Adagio', 'Prend tout son temps sur chaque note.'], ['Presto', 'File plus vite qu\'une croche.'], ['Forte', 'Joue fort sans jamais crier.'], ['Piano', 'Joue tout doux, tout doux.'], ['Staccato', 'Fait sautiller chaque note.'], ['Legato', 'Relie les notes comme un fil.'], ['Dolce', 'Adoucit toutes les mélodies.'],
+      ['Vivace', 'Met de la vie dans chaque mesure.'], ['Mélodie', 'Fredonne du matin au soir.'], ['Harmonie', 'Met tout le monde d\'accord.'], ['Cadence', 'Termine toujours en beauté.'], ['Sonate', 'Connaît trois mouvements par cœur.'], ['Canon', 'Répète tout avec un temps de retard.'], ['Ballade', 'Raconte une histoire en musique.'], ['Arpège', 'Monte les accords note après note.'], ['Octave', 'Saute huit notes d\'un seul bond.'], ['Dièse', 'Monte toujours d\'un demi-ton.'],
+      ['Bémol', 'Descend d\'un demi-ton en douceur.'], ['Trille', 'Fait vibrer deux notes à toute vitesse.'], ['Gamme', 'Monte et descend sans se tromper.'], ['Refrain', 'Reste dans la tête toute la journée.'], ['Couplet', 'Change de paroles à chaque tour.'], ['Mesure', 'Compte jusqu\'à quatre sans se tromper.'], ['Croche', 'Vaut un demi-temps, pas plus.'], ['Ronde', 'Tient quatre temps sans bouger.'], ['Blanche', 'Tient deux temps bien droits.'], ['Noire', 'Marque chaque temps du pied.'],
+      ['Soupir', 'Adore les petits silences.'], ['Accord', 'Joue trois notes à la fois.'], ['Swing', 'Balance d\'un temps à l\'autre.'], ['Boogie', 'Fait danser la main gauche.'], ['Valse', 'Compte un, deux, trois en tournant.'], ['Polka', 'Sautille sur deux temps.'], ['Tango', 'Avance à pas marqués.'], ['Samba', 'Met du soleil dans le rythme.'], ['Menuet', 'Salue avant chaque morceau.'], ['Crescendo', 'Joue de plus en plus fort.']];
+    const COL = ['#FF8B2E', '#FF4D5A', '#FFD02E', '#45C766', '#22C3E6', '#4F7BFF', '#A65CFF', '#FF4D9A', '#8C93B8', '#C97B3D', '#9A5A34', '#7BE04A', '#2B3F7E', '#F0712A'], LT = ['#FFFFFF', '#FFF3E3', '#E9FFC2', '#DDF2FF', '#FFE4B8', '#F4F6FF', '#FFD9F0'], GEM = ['etoile', 'lune', 'note', 'coeur'], GOLD = { c: '#FFC22E', k: '#FFB01F', b: '#FFFBE0', a: '#FF5A3C', couronne: 1 };
+    const BG = { espace: [['#123C8C', '#22C3E6', '#4F7BFF'], ['#3B1377', '#B8226F', '#FF7AD9'], ['#0B4A5E', '#1E8A6E', '#45C766'], ['#2B1377', '#4F7BFF', '#A65CFF'], ['#1B1F66', '#5B4BB5', '#A8B6FF'], ['#0A2A5E', '#0E8FA8', '#22C3E6'], ['#5C0F3A', '#E8356D', '#FF8B2E'], ['#06163F', '#1E3BA8', '#4F7BFF']],
+      animaux: [['#0E4A3A', '#2FA36B', '#FFD02E'], ['#0F5C4A', '#45C766', '#C6F26B'], ['#101A55', '#3F3AA8', '#A65CFF'], ['#7A1B1B', '#FF6A2E', '#FFD02E'], ['#1E3F7A', '#4F9BE0', '#9CE7FF'], ['#2F4A7A', '#7E8FE0', '#FFC4E1'], ['#0B4A5E', '#22A6A6', '#A8F26B'], ['#3B2A6E', '#D9568A', '#FFC46B']],
+      briques: [['#0F4A3A', '#2FA36B', '#C6F26B'], ['#1B1F66', '#4F4BD6', '#FF7AD9'], ['#5C0F5A', '#D9468A', '#FFC46B'], ['#123C8C', '#22A6E6', '#FFE27A'], ['#3A0F2C', '#E8356D', '#FFB03A'], ['#0B4A7A', '#22B4E6', '#C8F7FF'], ['#1B0F4A', '#5B2FB8', '#22C3E6'], ['#1E5C2F', '#5FC74A', '#FFF1A6']] };
+    const ANI = { Chat: { ear: 'pointe', muz: 'museau', tail: 'fine', slit: 1 }, Renard: { ear: 'pointe', muz: 'museau', mark: 'joues', tail: 'touffe', slit: 1 }, Loup: { ear: 'pointe', muz: 'museau', mark: 'joues', tail: 'touffe' }, Ours: { ear: 'rond', muz: 'museau', wide: 1 }, Lapin: { ear: 'lapin', muz: 'museau', soft: 1, big: 1 }, Souris: { ear: 'rond', muz: 'sourire', tail: 'fine', soft: 1 }, Tigre: { ear: 'rond', muz: 'museau', mark: 'rayures', tail: 'anneaux', slit: 1 }, Panda: { c: '#FFFFFF', k: '#2B2F4A', b: '#FFFFFF', m: '#2B2F4A', in: '#1A1E38', ear: 'rond', muz: 'museau', mark: 'masque', soft: 1 },
+      Koala: { ear: 'rond', muz: 'museau', soft: 1, wide: 1 }, Singe: { ear: 'rond', muz: 'sourire', mark: 'face', tail: 'fine' }, Hibou: { ear: 'houppe', muz: 'bec', mark: 'face', wing: 'plumes', big: 1 }, Pingouin: { wing: 'nageoire', muz: 'bec', mark: 'face', soft: 1 }, Grenouille: { ear: 'bulle', muz: 'large', wide: 1 }, Cerf: { ear: 'bois', muz: 'museau', mark: 'taches' }, Raton: { ear: 'pointe', muz: 'museau', mark: 'masque', m: '#2B2F4A', tail: 'anneaux' }, 'Éléphant': { ear: 'geant', muz: 'trompe', wide: 1, soft: 1 },
+      Lion: { ear: 'rond', muz: 'museau', mane: 'a', tail: 'fine' }, Vache: { ear: 'corne', muz: 'museau', mark: 'taches', wide: 1, soft: 1 }, 'Léopard': { ear: 'rond', muz: 'museau', mark: 'taches', tail: 'fine', slit: 1 }, 'Zèbre': { ear: 'pointe', muz: 'sourire', mark: 'rayures', crest: 'a' }, Perroquet: { wing: 'plumes', muz: 'bec', crest: 'arc', soft: 1 }, Crocodile: { muz: 'croco', wide: 1, tail: 'fine', slit: 1 }, Roussette: { ear: 'pointe', wing: 'chauve', muz: 'sourire' }, Licorne: { ear: 'pointe', muz: 'sourire', horn: 1, mane: 'arc', soft: 1, big: 1 } };
+    const FIRST = { espace: ['Nova', 'Cosmo', 'Astro', 'Stella', 'Orbi', 'Pluton', 'Jupi', 'Néo', 'Zénith', 'Quasar', 'Photon', 'Sirius', 'Véga', 'Altaïr', 'Rigel', 'Mira', 'Polaris', 'Andro', 'Io', 'Titania', 'Cérès', 'Halley'], animaux: Object.keys(ANI), briques: ['Bloc', 'Brique', 'Cubi', 'Pixel', 'Tenon', 'Pavé', 'Plot', 'Domino', 'Carreau', 'Mosaïque', 'Damier', 'Puzzle', 'Tuile', 'Pièce', 'Briquette', 'Cubo', 'Zigzag', 'Tétra', 'Moellon', 'Pilier', 'Créneau', 'Maxi-Bloc'] };
+    const TY = { animaux: ['Virtuose en herbe', 'As du clavier', 'Fan de gammes', 'Pro du tempo', 'Étoile du refrain', 'Tête en l\'air', 'Boule d\'énergie', 'Oreille absolue', 'Pattes de velours', 'Graine de star', 'Force tranquille', 'Vedette du jour'], briques: ['Créature de briques', 'Mini-monstre en blocs', 'Mosaïque vivante', 'Figurine à tenons', 'Assemblage surprise', 'Totem de briques'],
+      alien: ['Visite venue de loin', 'Tête dans les étoiles', 'Pilote de comète', 'Curiosité lunaire', 'Vedette de la galaxie'], robot: ['Robot mélomane', 'Robot accordeur', 'Droïde pianiste', 'Robot chef d\'orchestre'], planete: ['Planète chantante', 'Petit astre joyeux', 'Lune rieuse'], pieuvre: ['Pieuvre de l\'espace', 'Calmar cosmique', 'Méduse des nébuleuses'] };
+    const tune5 = () => { let i = p2([0, 2, 4]); return [0, 1, 2, 3, 4].map(() => { const s = 'CDEFGAB'[i % 7] + (4 + Math.floor(i / 7)); const d = p2([-2, -1, 1, 2]); i = i + d < 0 || i + d > 7 ? i - d : i + d; return s; }).join(' '); };
+    const alien = () => { const eyes = p2([1, 2, 2, 3]); return { ear: p2(['antenne', 'antenne', 'pointe', 'corne', 'aucun']), eyes, muz: p2(['sourire', 'large', 'sourire']), tail: p2(['fine', 'etoile', '']), mark: eyes === 2 ? p2(['taches', 'etoiles', 'lune', '']) : p2(['taches', '']), wing: ch(0.15) ? 'chauve' : '', bulle: ch(0.25) ? 1 : 0, soft: 1 }; };
+    const sprite = () => { // petit personnage en briques, symétrique
+      const bc = p2([...'roygcbps']), ac = p2([...'wynock'].filter((x) => x !== bc)), eye = ch(0.3) ? 'e' : 'k', an = 2 + Math.floor(r2() * 4), leg = 2 + Math.floor(r2() * 3), W = [0, 0, 3, 4, 5, 5, 5, 4, 4, 5, 5, 0, 0].map((w) => (w ? Math.min(6, w + Math.floor(r2() * 2)) : 0)), rows = [];
+      for (let y = 0; y < 13; y++) { let r = ''; for (let x = 0; x < 7; x++) { const d = 6 - x; r += y < 2 ? (x === an ? (y ? bc : ac) : '.') : y > 10 ? (x === leg || x === leg + 1 ? (y === 12 ? 'k' : bc) : '.') : d > W[y] ? '.' : y === 4 && d === 2 ? eye : y === 4 && d === 3 ? 'w' : y === 7 && d < 2 ? 'k' : r2() < 0.18 ? ac : bc; } rows.push(r); }
+      return rows.join(' ');
+    };
+    Object.keys(U).forEach((u) => {
+      const F = FIRST[u], pairs = []; F.forEach((f) => MUS.forEach((m) => { if (!L.some((x) => x.n === f + ' ' + m[0])) pairs.push([f, m]); }));
+      for (let i = pairs.length - 1; i > 0; i--) { const j = Math.floor(r2() * (i + 1)), x = pairs[i]; pairs[i] = pairs[j]; pairs[j] = x; }
+      let gold = 0;
+      for (let q = 14; q <= 365; q++) {
+        const or = q % 28 === 0 || q === 365, f = or ? F[gold++ % F.length] : pairs[q][0], m = pairs[q][1], t = p2(BG[u]), c = p2(COL), a = p2(COL.filter((x) => x !== c)), e = p2(COL.filter((x) => x !== c)), b = p2(LT);
+        const name = q === 365 ? 'Grand Maestro' : or ? f + ' d\'Or' : f + ' ' + m[0], phrase = q === 365 ? 'Un an de piano : bravo !' : or ? 'Carte rare : une seule toutes les quatre semaines.' : m[1], me = or ? 'C4 D4 E4 F4 G4 A4 B4 C5' : tune5();
+        let type = or ? 'Carte légendaire' : '', fn;
+        if (u === 'briques') { const g = sprite(); type = type || p2(TY.briques); fn = or ? () => bg.briques('#5C2A08', '#E88A12', '#FFE27A') + rays(150, 180, 28, '#fff', 0.2) + mosaique({ or: 1, g }) : () => bg.briques(...t) + mosaique({ g }); }
+        else if (u === 'animaux') { const o = { c, b, a, e, gem: ch(0.5) ? p2(GEM) : '', casque: ch(0.1) ? 1 : 0, couronne: ch(0.08) ? 1 : 0, ...ANI[f], ...(or ? GOLD : {}) }; type = type || p2(TY.animaux); fn = or ? () => bg.animaux('#7A2A08', '#FFB01F', '#FF7A1F') + rays(150, 170, 28, '#FFF1A6', 0.25) + crea(o) : () => bg.animaux(...t) + crea(o); }
+        else {
+          const kind = or ? 'alien' : p2(['alien', 'alien', 'robot', 'planete', 'pieuvre']), o = kind === 'alien' ? { c, b, a, e, gem: ch(0.4) ? p2(GEM) : '', ...alien(), ...(or ? GOLD : {}) } : kind === 'robot' ? { c, a, rond: ch(0.5) ? 1 : 0, visiere: ch(0.4) ? 1 : 0 } : { c, a, e, feu: kind === 'planete' && ch(0.3) ? 1 : 0 }, draw = { alien: crea, robot, planete, pieuvre }[kind];
+          type = type || p2(TY[kind]); fn = or ? () => bg.espace('#7A2A08', '#FFB01F', '#FF7A1F') + rays(150, 180, 28, '#FFF1A6', 0.25) + crea(o) : () => bg.espace(...t) + draw(o);
+        }
+        add(u, name, type, phrase, me, fn, or ? 1 : 0);
+      }
+    });
+  }
   const TOUR = ['', 'Argent', 'Cristal'], ORDER = Object.keys(U), of = (u) => L.filter((x) => x.u === u), byId = (i) => L.find((x) => x.id === i);
   const art = (fn, key) => { P = 'g' + (uid++) + '_'; D = ''; seed = 7 + [...key].reduce((s, q) => s * 31 + q.charCodeAt(0), 7) % 99991; const s = fn(); return `<svg class="tc-art" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${D}</defs>${s}</svg>`; };
   const back = () => { const g = lg('#1B2A8C', '#4B1192', '#0E1238'); let s = rc(0, 0, 300, 420, 0, g) + rays(150, 210, 24, '#7FA0FF', 0.14) + `<g fill="none" stroke="#FFD257" stroke-width="2"><rect x="18" y="18" width="264" height="384" rx="14"/><circle cx="150" cy="210" r="104"/><circle cx="150" cy="210" r="96" stroke-dasharray="2 8" stroke-width="4" stroke-linecap="round"/></g>`; for (let i = 0; i < 16; i++) s += rot(150, 210, i * 22.5, `<g transform="translate(0 -46)">${fea(42, 12, G(RB[i % 8]))}</g>`); s += el(150, 210, 52, 52, '#141B34', 'stroke="#FFD257" stroke-width="4"') + [0, 1, 2].map((i) => rc(122 + i * 19, 184, 17, 52, 3, '#fff')).join('') + [0, 1].map((i) => rc(134 + i * 19, 184, 12, 30, 2, '#141B34')).join(''); return s + [[44, 44], [256, 44], [44, 376], [256, 376]].map(([x, y]) => star(x, y, 14, '#FFD257')).join(''); };
@@ -343,7 +451,7 @@ const CARDS = (() => {
   // carte complète ; down : face cachée
   function html(c, tour = 0, down = false, tag = 'button') {
     const u = U[c.u], nm = { C: 'Do', D: 'Ré', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' }[c.mel[0]];
-    return `<${tag} class="tc${c.or ? ' or' : ''}${tour ? ' t' + tour : ''}${down ? ' down' : ''}" ${tag === 'button' ? 'type="button" ' : ''}data-card="${c.id}" style="--a:${c.or ? '#FFF1A6' : u.a};--b:${c.or ? '#FF9A1F' : u.b}" aria-label="${down ? 'Carte mystère' : `${c.n}, ${c.t}`}"><span class="tc-in"><span class="tc-f">${art(c.art, c.id)}<span class="tc-foil"></span><span class="tc-glit"></span><span class="tc-rim"></span><span class="tc-gem"><small>Note</small>${nm}</span><span class="tc-uni">${c.or ? 'Légende' : u.t}${tour ? ' · ' + TOUR[tour] : ''}</span><span class="tc-plate"><span class="tc-nm">${c.n}</span><span class="tc-ty">${c.t}</span>${staff(c.mel)}<span class="tc-pw">${c.p}</span><span class="tc-no">${c.num}/13</span></span><span class="tc-gl"></span></span><span class="tc-f tc-b">${art(back, 'dos')}<span class="tc-foil"></span><span class="tc-gl"></span></span></span></${tag}>`;
+    return `<${tag} class="tc${c.or ? ' or' : ''}${tour ? ' t' + tour : ''}${down ? ' down' : ''}" ${tag === 'button' ? 'type="button" ' : ''}data-card="${c.id}" style="--a:${c.or ? '#FFF1A6' : u.a};--b:${c.or ? '#FF9A1F' : u.b}" aria-label="${down ? 'Carte mystère' : `${c.n}, ${c.t}`}"><span class="tc-in"><span class="tc-f">${art(c.art, c.id)}<span class="tc-foil"></span><span class="tc-glit"></span><span class="tc-rim"></span><span class="tc-gem"><small>Note</small>${nm}</span><span class="tc-uni">${c.or ? 'Légende' : u.t}${tour ? ' · ' + TOUR[tour] : ''}</span><span class="tc-plate"><span class="tc-nm">${c.n}</span><span class="tc-ty">${c.t}</span>${staff(c.mel)}<span class="tc-pw">${c.p}</span><span class="tc-no">${c.num}/365</span></span><span class="tc-gl"></span></span><span class="tc-f tc-b">${art(back, 'dos')}<span class="tc-foil"></span><span class="tc-gl"></span></span></span></${tag}>`;
   }
   return { L, U, ORDER, TOUR, of, byId, html };
 })();
@@ -505,7 +613,8 @@ function record(ex, r) { // r : { ok, ko, sec, stars, hand, rok, rn, conf }
   const k = kid(); if (!k || r.ok + r.ko === 0) return;
   k.log.push({ d: day(), ex: ex.id, sec: Math.max(1, Math.round(r.sec)), ok: r.ok, ko: r.ko, hand: r.hand, rok: r.rok || 0, rn: r.rn || 0 }); k.log = k.log.slice(-300);
   Object.entries(r.conf || {}).forEach(([p, n]) => { k.conf[p] = (k.conf[p] || 0) + n; });
-  if (r.done) award(k);
+  if (r.done && !r.part && ex.n && ex.n - 1 === (k.n || 0) && k.ld !== day()) { k.n = (k.n || 0) + 1; k.ld = day(); r.day = 1; award(k); } // la carte se gagne seulement à la fin de la leçon du jour
+  if (ex.song && r.stars) k.stars[ex.song] = Math.max(starsOf(k, ex.song), r.stars);
   if (r.stars) k.stars[ex.id] = Math.max(starsOf(k, ex.id), r.stars);
   save(k);
 }
@@ -555,13 +664,14 @@ function keyboard(el, lo, hi, long) { // lo et hi : touches blanches
 const inputLabel = () => (midi.state === 'connecté' ? 'Clavier branché' : mic.on ? 'Micro allumé' : 'Connecter le piano');
 
 // ===== Lancer un exercice =====
-async function launch(ex, force) {
+async function launch(ex, force, direct) {
   const k = kid(), used = secOn(k, day());
   if (!force && S.set.limit && used >= S.set.limit * 60) {
-    dialog(`<h2>C'est assez pour aujourd'hui !</h2><p>${esc(k.name)}, tu as joué ${Math.round(used / 60)} minutes. Le piano t'attend demain.</p><div class="row"><button class="btn pri" value="fin">À demain</button><button class="btn" value="plus">Un parent autorise</button></div>`, (v) => { if (v === 'plus') setTimeout(() => gate(() => launch(ex, true))); });
+    dialog(`<h2>C'est assez pour aujourd'hui !</h2><p>${esc(k.name)}, tu as joué ${Math.round(used / 60)} minutes. Le piano t'attend demain.</p><div class="row"><button class="btn pri" value="fin">À demain</button><button class="btn" value="plus">Un parent autorise</button></div>`, (v) => { if (v === 'plus') setTimeout(() => gate(() => launch(ex, true, direct))); });
     return;
   }
-  audio();
+  if (!direct || !canPlay(k, ex)) return go('avant', ex);
+  audio(); hush();
   if (S.set.midi && midi.state === 'inconnu') await midiStart();
   if (S.set.mic && !mic.on && midi.state !== 'connecté') await micStart();
   go({ petit: 'lecon', moyen: 'jeu', grand: 'morceau' }[k.mode], ex);
@@ -615,21 +725,31 @@ const VIEWS = {
   accueil() {
     const k = kid(); if (!k) return go('nouveau'); if (!k.uni) return go('univers'); view.passive = true;
     const tc = todayCard(k), fresh = newCard(k), nc = cardsOf(k).length;
-    let i = STEPS.findIndex((e) => !starsOf(k, e.id)); const all = i < 0; if (all) i = STEPS.length - 1;
-    const next = all ? SONGS.find((e) => starsOf(k, e.id) < 3) || SONGS[0] : STEPS[i];
+    home = 'accueil'; const pi = k.n || 0, all = pi >= PLAN.length, dn = k.ld === day() && pi > 0, w0 = Math.max(0, Math.min(PLAN.length - 5, dn ? pi - 1 : pi));
+    const next = all ? SONGS.find((e) => starsOf(k, e.id) < 3) || SONGS[0] : PLAN[dn ? pi - 1 : pi];
     const n = (next.rh || next.lh).replace(/\|/g, '').trim().split(/\s+/).length;
     const mon = -((new Date().getDay() + 6) % 7), total = EX.reduce((a, e) => a + starsOf(k, e.id), 0), st = streak(k);
     app.innerHTML = `<div class="row between"><div class="row"><svg width="48" height="48" viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="10" fill="#141B34" stroke="#7A849F"/><rect x="9" y="10" width="7" height="24" rx="2" fill="#D93A40"/><rect x="18.500" y="10" width="7" height="24" rx="2" fill="#F5C518"/><rect x="28" y="10" width="7" height="24" rx="2" fill="#2BA6C9"/></svg><span style="font-size:var(--t2);font-weight:700">Petit Clavier</span></div>
       <div class="row"><button class="btn" id="piano" style="border:1px solid var(--control)"><span class="dot${mic.on || midi.state === 'connecté' ? ' on' : ''}"></span>${inputLabel()}</button>${S.kids.length > 1 ? `<label class="lab" for="qui">Qui joue ?</label><select id="qui">${S.kids.map((x) => `<option value="${esc(x.id)}"${x === k ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}<button class="btn" id="par">Espace parents</button></div></div>
-      <div class="g2 home"><section class="hero"><div style="display:flex;flex-direction:column;gap:8px"><h1>Bonjour ${esc(k.name)} !</h1><p class="lab">${all ? 'Un morceau pour aujourd\'hui' : 'Ta leçon du jour'}</p><p style="font-size:var(--t3);font-weight:700">${esc(next.title)}</p><p>${n} notes à jouer</p><button class="btn big" id="jouer"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3l14 8-14 8z" fill="currentColor"/></svg>Jouer</button></div>
-      <div class="hcard">${fresh ? `<div class="wait">${CARDS.html(CARDS.byId(fresh.id), fresh.t, true)}</div><span class="lab">Une carte t'attend !</span>` : tc ? `${CARDS.html(CARDS.byId(tc.id), tc.t)}<span class="lab">Ta carte du jour</span>` : `${CARDS.html(CARDS.of(k.uni)[0], 0, true)}<span class="lab">Joue pour gagner ta carte</span>`}</div></section>
+      <div class="g2 home"><section class="hero"><div style="display:flex;flex-direction:column;gap:8px"><h1>Bonjour ${esc(k.name)} !</h1><p class="lab">${all ? 'Programme terminé ! Un morceau pour aujourd\'hui' : dn ? 'Leçon du jour terminée ✓ La suivante arrive demain' : 'Ta leçon du jour · jour ' + next.n + ' sur 365'}</p><p style="font-size:var(--t3);font-weight:700">${esc(next.title)}</p><p>${n} notes à jouer</p><button class="btn big" id="jouer"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3l14 8-14 8z" fill="currentColor"/></svg>${dn ? 'Rejouer' : 'Jouer'}</button></div>
+      <div class="hcard">${fresh ? `<div class="wait">${CARDS.html(CARDS.byId(fresh.id), fresh.t, true)}</div><span class="lab">Une carte t'attend !</span>` : tc ? `${CARDS.html(CARDS.byId(tc.id), tc.t)}<span class="lab">Ta carte du jour</span>` : `${CARDS.html(CARDS.of(k.uni)[0], 0, true)}<span class="lab">Termine ta leçon du jour pour gagner ta carte</span>`}</div></section>
       <section class="card"><h2>Ta semaine</h2><ul class="week">${'LMMJVSD'.split('').map((c, j) => { const o = secOn(k, day(addDays(mon + j))) > 0; return `<li class="${o ? 'on' : ''}"><b aria-label="${o ? 'joué' : 'pas joué'}">${o ? '✓' : ''}</b>${c}</li>`; }).join('')}</ul><div class="row" style="flex-wrap:nowrap"><div class="stat"><b>${st}</b><span class="lab">jour${st > 1 ? 's' : ''} de suite</span></div><div class="stat"><b>${total}</b><span class="lab">étoile${total > 1 ? 's' : ''}</span></div></div><button class="btn" id="alb">Mon album : ${nc} carte${nc > 1 ? 's' : ''}</button></section></div>
-      <section class="card"><h2>Ton parcours</h2><ol class="path">${STEPS.map((e, j) => { const s = starsOf(k, e.id), u = unlocked(k, j), now = !s && j === i && !all; return `<li><button data-ex="${e.id}" class="${s ? 'done' : now ? 'now' : ''}"${u ? '' : ' disabled'}><span class="n">${s ? '✓' : j + 1}</span><span class="t">${e.id === 'frere' ? 'Premier morceau' : esc(e.title)}</span>${s ? starRow(s, 3, 20) : `<span class="lab">${now ? 'En cours' : u ? 'À découvrir' : 'Bientôt'}</span>`}</button></li>`; }).join('')}</ol></section>
+      <section class="card"><div class="row between"><h2>Ton programme</h2><button class="btn" id="prog">Voir les 365 leçons</button></div><ol class="path">${PLAN.slice(w0, w0 + 5).map((e) => { const j = e.n - 1, s = j < pi ? starsOf(k, e.id) || 1 : 0, u = true, now = j === pi && !dn && !all; return `<li><button data-ex="${e.id}" class="${s ? 'done' : now ? 'now' : ''}"${u ? '' : ' disabled'}><span class="n">${s ? '✓' : j + 1}</span><span class="t">${e.id === 'frere' ? 'Premier morceau' : esc(e.title)}</span>${s ? starRow(s, 3, 20) : `<span class="lab">${now ? 'Aujourd\'hui' : 'À écouter'}</span>`}</button></li>`; }).join('')}</ol></section>
       <section style="display:flex;flex-direction:column;gap:12px"><h2>Morceaux à jouer</h2><div class="songs">${SONGS.map((e) => `<button class="song" data-ex="${e.id}"><i style="background:${e.color}"></i><span style="display:flex;flex-direction:column;gap:4px"><b>${esc(e.title)}</b><span class="row" style="gap:8px"><span class="lab">${e.level}</span>${starRow(starsOf(k, e.id), 3, 20)}</span></span></button>`).join('')}</div></section>`;
     on('#jouer', () => launch(next)); on('#alb', () => go('album')); $$('.hcard .tc').forEach((c) => { shine(c); c.addEventListener('click', () => (fresh ? go('carte') : tc ? zoom(tc.id, tc.t) : launch(next))); }); on('[data-ex]', (b) => launch(exOf(b.dataset.ex)));
-    on('#piano', () => go('connexion')); on('#par', () => gate(() => go('parents')));
+    on('#piano', () => go('connexion')); on('#prog', () => go('programme')); on('#par', () => gate(() => go('parents')));
     on('#qui', (e) => { S.cur = e.value; save(); go('accueil'); }, 'change');
     view.input = () => { const b = $('#piano'); if (b) b.lastChild.textContent = inputLabel(); };
+  },
+
+  // --- Le programme d'un an : toutes les leçons, à écouter à l'avance ---
+  programme() {
+    const k = kid(), pi = k.n || 0, dn = k.ld === day() && pi > 0, units = []; home = 'programme';
+    PLAN.forEach((e) => { (units[e.unit] = units[e.unit] || []).push(e); });
+    app.innerHTML = `<div class="row"><button class="ic" id="back" aria-label="Retour à l'accueil">${BACK}</button><div class="grow"><h1>Ton programme</h1><p class="sub">365 leçons, une par jour. ${pi} terminée${pi > 1 ? 's' : ''}. Touche une leçon pour l'écouter.</p></div></div><div class="prog" role="img" aria-label="${pi} leçons sur 365"><i style="width:${100 * pi / 365}%"></i></div>
+      ${units.map((l, ui) => { const a = l[0].n, b = l[l.length - 1].n, dc = l.filter((e) => e.n <= pi).length; return `<details class="unit"${(pi >= a - 1 && pi < b) || (pi >= 365 && ui === 25) ? ' open' : ''}><summary><span class="grow">Jours ${a} à ${b} · ${esc(l[0].ut)}</span><span class="lab">${dc}/${l.length}</span></summary><ol class="days">${l.map((e) => { const j = e.n - 1, d = j < pi, now = j === pi && !dn, st = d ? starsOf(k, e.id) : 0; return `<li><button class="dayb${d ? ' done' : now ? ' now' : ''}" data-ex="${e.id}"><span class="n">${d ? '✓' : e.n}</span><span class="grow"><b>${esc(e.title)}</b><br><span class="sub">${e.kind}${d ? '' : now ? ' · aujourd\'hui' : j === pi ? ' · demain' : ''}</span></span>${st ? starRow(st, 3, 16) : ''}</button></li>`; }).join('')}</ol></details>`; }).join('')}`;
+    on('#back', () => go('accueil')); on('[data-ex]', (b) => launch(exOf(b.dataset.ex)));
+    const o = $('details[open]', app); if (o && pi > 13) setTimeout(() => o.scrollIntoView(), 0);
   },
 
   // --- Connexion du piano ---
@@ -653,6 +773,32 @@ const VIEWS = {
     handler = (m, src) => { const good = pcOf(m) === 0; kb.flash(m, good); $('#hn').textContent = NAMES[pcOf(m)]; $('#msg').textContent = good ? `✓ Do entendu (${src}). Tout est prêt !` : `J'ai entendu ${NAMES[pcOf(m)]}. Essaie la touche rouge, le Do.`; };
     const t = setInterval(() => { $('#vol').style.width = Math.min(100, mic.rms * 500) + '%'; if (mic.heard) $('#hn').textContent = NAMES[pcOf(mic.heard)]; }, 80);
     view.stop = () => clearInterval(t);
+  },
+
+  // --- Écouter avant de jouer ---
+  avant(ex) {
+    const k = kid(), big = k.mode === 'grand', R = ex.rh ? parse(ex.rh) : [], L = ex.lh ? parse(ex.lh) : [], two = big && R.length && L.length, notes = two ? [...R, ...L].sort((a, b) => a.t - b.t) : R.length ? R : L, end = Math.max(...notes.map((n) => n.t + n.dur));
+    const EAR = '<svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 11h5l7-6v20l-7-6H4z" fill="currentColor"/><path d="M20 10c2 2.500 2 7.500 0 10M23.500 6.500c4.500 5 4.500 12 0 17" stroke="currentColor" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>', STOP = '<svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><rect x="7" y="7" width="16" height="16" rx="3" fill="currentColor"/></svg>';
+    let timer = 0, slow = k.mode === 'petit', heard = false; const lock = !canPlay(k, ex);
+    app.className = 'full';
+    app.innerHTML = `<div class="row" style="flex-wrap:nowrap"><button class="ic" id="back" aria-label="Retour à l'accueil">${BACK}</button><div class="grow"><h1>${ex.n ? 'Jour ' + ex.n + ' · ' : ''}${esc(ex.title)}</h1><p class="sub" id="tip">Écoute d'abord, puis joue.</p></div></div>
+      <section class="card grow" style="align-items:center;justify-content:center;gap:24px"><div class="row" style="justify-content:center;gap:16px"><button class="btn big pri" id="li">${EAR}<span>Écouter</span></button><button class="btn big" id="go"><svg width="24" height="24" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3l14 8-14 8z" fill="currentColor"/></svg><span>Jouer</span></button></div>
+      <div class="prog" style="width:min(100%,480px)" role="img" aria-label="Avancement de l'écoute"><i id="pg"></i></div><div class="seg" role="group" aria-label="Vitesse d'écoute"><button data-v="1">Lentement</button><button data-v="0">Normal</button></div></section>
+      <div id="kb" style="height:clamp(136px,30vh,264px)"></div>`;
+    const kb = two ? keyboard($('#kb'), 48, 72, true) : keyboard($('#kb'), R.length ? 60 : 48, R.length ? 72 : 60); $('#kb').classList.add('fill');
+    const speed = () => $$('[data-v]').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.v === '1') === slow));
+    const main = () => { $('#li').classList.toggle('pri', !heard); $('#go').classList.toggle('pri', heard); };
+    const stop = () => { if (!timer) return; clearInterval(timer); timer = 0; hush(); kb.goal([]); $('#pg').style.width = '0'; $('#li').innerHTML = EAR + '<span>' + (heard ? 'Réécouter' : 'Écouter') + '</span>'; };
+    const start = () => {
+      stop(); if ('speechSynthesis' in window) speechSynthesis.cancel(); const a = audio(), beat = 60 / (slow ? 60 : 92), t0 = a.currentTime + 0.15; let shown = '';
+      notes.forEach((n) => tone(n.midi, 0.15 + n.t * beat, n.dur * beat * 0.85, 0.2)); $('#li').innerHTML = STOP + '<span>Arrêter</span>';
+      timer = setInterval(() => { // les touches s'éteignent juste avant la note suivante, pour bien voir les notes répétées
+        const x = (a.currentTime - t0) / beat, now = notes.filter((n) => x >= n.t && x < n.t + n.dur * 0.85).map((n) => n.midi), key = now.join(); if (key !== shown) { shown = key; kb.goal(now); }
+        $('#pg').style.width = Math.max(0, Math.min(100, 100 * x / end)) + '%'; if (x >= end) { heard = true; stop(); main(); if (!lock) { $('#tip').textContent = 'À toi de jouer !'; if (k.mode === 'petit') say('À toi de jouer !'); } }
+      }, 25);
+    };
+    on('#li', () => (timer ? stop() : start())); on('#go', () => { stop(); launch(ex, true, true); }); on('#back', () => go(home)); if (lock) { $('#go').disabled = true; $('#tip').textContent = 'Cette leçon arrive bientôt : tu peux déjà l\'écouter.'; } on('[data-v]', (b) => { slow = b.dataset.v === '1'; speed(); if (timer) start(); });
+    view.stop = () => { clearInterval(timer); if (timer) hush(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }; speed(); if (k.mode === 'petit') say('Écoute d\'abord, puis joue !');
   },
 
   // --- 4-5 ans : une touche de couleur à la fois ---
@@ -777,18 +923,18 @@ const VIEWS = {
 
   // --- Fin d'exercice ---
   fin({ ex, r }) {
-    const k = kid(), n = r.show || r.stars, i = STEPS.indexOf(ex), nx = i >= 0 && STEPS[i + 1], word = ['', 'Bien joué', 'Très bien', 'Bravo'][n]; let deg = [60, 64, 67, 72]; deg.slice(0, n + 1).forEach((m, j) => tone(m, j * 0.13, 0.4));
-    app.innerHTML = `<section class="card" style="margin:auto;align-items:center;text-align:center;width:min(100%,560px);gap:24px">${starRow(n, 3, 64)}<h1 style="font-size:var(--large)">${word}, ${esc(k.name)} !</h1><p>${esc(ex.title)}${r.part ? ' · extrait' : ''}</p>${k.mode === 'petit' ? '' : `<div class="row" style="width:100%"><div class="stat"><b>${r.ok}</b><span class="lab">notes justes</span></div><div class="stat"><b>${r.ko}</b><span class="lab">erreur${r.ko > 1 ? 's' : ''}</span></div>${r.score ? `<div class="stat"><b>${r.score}</b><span class="lab">points</span></div>` : r.rn ? `<div class="stat"><b>${Math.round(100 * r.rok / r.rn)} %</b><span class="lab">en rythme</span></div>` : ''}</div>`}
-      <div class="row" style="justify-content:center">${nx ? '<button class="btn pri big" id="nx">Étape suivante</button>' : ''}<button class="btn big${nx ? '' : ' pri'}" id="ag">Rejouer</button><button class="btn big" id="ho">Accueil</button></div></section>`;
+    const k = kid(), n = r.show || r.stars, nx = null, word = ['', 'Bien joué', 'Très bien', 'Bravo'][n]; let deg = [60, 64, 67, 72]; deg.slice(0, n + 1).forEach((m, j) => tone(m, j * 0.13, 0.4));
+    app.innerHTML = `<section class="card" style="margin:auto;align-items:center;text-align:center;width:min(100%,560px);gap:24px">${starRow(n, 3, 64)}<h1 style="font-size:var(--large)">${word}, ${esc(k.name)} !</h1><p>${esc(ex.title)}${r.part ? ' · extrait' : ''}</p>${r.day ? '<p class="fb">Leçon du jour terminée : la suivante arrive demain !</p>' : ex.n && r.part && ex.n - 1 === (k.n || 0) ? '<p class="fb">Joue la leçon en entier pour gagner ta carte.</p>' : ''}${k.mode === 'petit' ? '' : `<div class="row" style="width:100%"><div class="stat"><b>${r.ok}</b><span class="lab">notes justes</span></div><div class="stat"><b>${r.ko}</b><span class="lab">erreur${r.ko > 1 ? 's' : ''}</span></div>${r.score ? `<div class="stat"><b>${r.score}</b><span class="lab">points</span></div>` : r.rn ? `<div class="stat"><b>${Math.round(100 * r.rok / r.rn)} %</b><span class="lab">en rythme</span></div>` : ''}</div>`}
+      <div class="row" style="justify-content:center">${nx ? '<button class="btn pri big" id="nx">Étape suivante</button>' : ''}<button class="btn big${nx ? '' : ' pri'}" id="ag">Rejouer</button><button class="btn big" id="ec">Écouter</button><button class="btn big" id="ho">Accueil</button></div></section>`;
     if (k.mode === 'petit') setTimeout(() => { if (view.name === 'fin') say(`${word} ${k.name} !`); }, 900);
     if (newCard(k)) { const b = document.createElement('button'); b.className = 'btn pri big'; b.textContent = 'Retourner ma carte du jour'; b.id = 'ca'; $('.row:last-child', app).prepend(b); $$('.pri', app).forEach((x) => { if (x !== b) x.classList.remove('pri'); }); on('#ca', () => go('carte')); }
-    on('#nx', () => launch(nx)); on('#ag', () => launch(ex)); on('#ho', () => go('accueil'));
+    on('#nx', () => launch(nx)); on('#ag', () => launch(ex, false, true)); on('#ec', () => launch(ex)); on('#ho', () => go('accueil'));
   },
 
   // --- Choix de l'univers ---
   univers() {
     const k = kid(), first = !k.uni;
-    app.innerHTML = `<div class="row">${first ? '' : `<button class="ic" id="back" aria-label="Retour à l'album">${BACK}</button>`}<div class="grow"><h1>${esc(k.name)}, choisis ton univers</h1><p class="sub">Chaque jour où tu joues, tu gagnes une carte. Tu pourras changer quand tu veux.</p></div></div><div class="unis">${CARDS.ORDER.map((u) => `<button class="uni" data-u="${u}" aria-pressed="${k.uni === u}">${CARDS.html(CARDS.of(u)[0], 0, false, 'span')}<span>${CARDS.U[u].t}</span></button>`).join('')}</div>`;
+    app.innerHTML = `<div class="row">${first ? '' : `<button class="ic" id="back" aria-label="Retour à l'album">${BACK}</button>`}<div class="grow"><h1>${esc(k.name)}, choisis ton univers</h1><p class="sub">Termine ta leçon du jour pour gagner une carte : il y en a 365 par univers. Tu pourras changer quand tu veux.</p></div></div><div class="unis">${CARDS.ORDER.map((u) => `<button class="uni" data-u="${u}" aria-pressed="${k.uni === u}">${CARDS.html(CARDS.of(u)[0], 0, false, 'span')}<span>${CARDS.U[u].t}</span></button>`).join('')}</div>`;
     if (k.mode === 'petit') say('Choisis ton univers');
     on('#back', () => go('album')); on('[data-u]', (b) => { k.uni = b.dataset.u; save(k); go(first ? 'accueil' : 'album'); });
   },
@@ -808,14 +954,14 @@ const VIEWS = {
 
   // --- L'album ---
   album(u) {
-    const k = kid(), cur = u || k.uni || 'espace', list = CARDS.of(cur), best = (id) => Math.max(-1, ...cardsOf(k).filter((c) => c.id === id && c.seen).map((c) => c.t)), got = list.filter((c) => best(c.id) >= 0).length;
-    app.innerHTML = `<div class="row"><button class="ic" id="back" aria-label="Retour à l'accueil">${BACK}</button><div class="grow" style="min-width:200px"><h1>Mon album</h1><p class="sub">${got} carte${got > 1 ? 's' : ''} sur 13${got === 13 ? ' : album complet, bravo !' : ''}</p></div><div class="seg" role="group" aria-label="Album">${CARDS.ORDER.map((x) => `<button data-u="${x}" aria-pressed="${x === cur}">${CARDS.U[x].t}</button>`).join('')}</div></div>
-      <div class="prog" role="img" aria-label="${got} cartes sur 13"><i style="width:${100 * got / 13}%"></i></div>
+    const k = kid(), au = u && u.u ? u.u : u, cur = au || k.uni || 'espace', list = CARDS.of(cur), best = (id) => Math.max(-1, ...cardsOf(k).filter((c) => c.id === id && c.seen).map((c) => c.t)), got = list.filter((c) => best(c.id) >= 0).length;
+    app.innerHTML = `<div class="row"><button class="ic" id="back" aria-label="Retour à l'accueil">${BACK}</button><div class="grow" style="min-width:200px"><h1>Mon album</h1><p class="sub">${got} carte${got > 1 ? 's' : ''} sur 365${got === 365 ? ' : album complet, bravo !' : ''}</p></div><div class="seg" role="group" aria-label="Album">${CARDS.ORDER.map((x) => `<button data-u="${x}" aria-pressed="${x === cur}">${CARDS.U[x].t}</button>`).join('')}</div></div>
+      <div class="prog" role="img" aria-label="${got} cartes sur 365"><i style="width:${100 * got / 365}%"></i></div>
       ${newCard(k) ? '<button class="btn pri" id="nw">Une carte à retourner !</button>' : ''}
       <div class="row between"><p>${k.uni === cur ? 'Tes prochaines cartes viennent de cet album.' : 'Tes prochaines cartes viennent d\'un autre album.'}</p>${k.uni === cur ? '<button class="btn" id="chg">Changer d\'univers</button>' : '<button class="btn" id="use">Continuer avec cet album</button>'}</div>
-      <div class="album">${list.map((c) => { const t = best(c.id); return t >= 0 ? CARDS.html(c, t) : `<div class="void${c.or ? ' or' : ''}">${c.num}<span>${c.or ? 'Légende' : 'À gagner'}</span></div>`; }).join('')}</div>`;
+      ${(() => { const f = list.findIndex((c) => best(c.id) < 0); PG = u && u.p >= 0 ? Math.min(12, u.p) : Math.min(12, Math.floor((f < 0 ? 364 : Math.max(0, f - 1)) / 28)); return `<div class="row" style="justify-content:center"><button class="ic" id="pm" aria-label="Page précédente"${PG ? '' : ' disabled'}>${BACK}</button><b>Cartes ${PG * 28 + 1} à ${PG === 12 ? 365 : PG * 28 + 28}</b><button class="ic" id="pp" aria-label="Page suivante"${PG < 12 ? '' : ' disabled'} style="transform:scaleX(-1)">${BACK}</button></div>`; })()}<div class="album">${list.slice(PG * 28, PG === 12 ? 365 : PG * 28 + 28).map((c) => { const t = best(c.id); return t >= 0 ? CARDS.html(c, t) : `<div class="void${c.or ? ' or' : ''}">${c.num}<span>${c.or ? 'Légende' : 'À gagner'}</span></div>`; }).join('')}</div>`;
     $$('.album .tc').forEach((el) => { shine(el); el.addEventListener('click', () => zoom(el.dataset.card, best(el.dataset.card))); });
-    on('#back', () => go('accueil')); on('[data-u]', (b) => go('album', b.dataset.u)); on('#nw', () => go('carte')); on('#chg', () => go('univers')); on('#use', () => { k.uni = cur; save(k); go('album', cur); });
+    on('#back', () => go('accueil')); on('[data-u]', (b) => go('album', b.dataset.u)); on('#pm', () => go('album', { u: cur, p: PG - 1 })); on('#pp', () => go('album', { u: cur, p: PG + 1 })); on('#nw', () => go('carte')); on('#chg', () => go('univers')); on('#use', () => { k.uni = cur; save(k); go('album', cur); });
   },
 
   // --- Espace parents ---
@@ -829,7 +975,7 @@ const VIEWS = {
       <section class="card"><h2>Les progrès de ${esc(k.name)}</h2><p class="sub">Sur les 40 derniers exercices</p>${sk.map(([n, v]) => `<div style="display:flex;flex-direction:column;gap:8px"><div class="row between"><b>${n}</b><b>${v === null ? 'Pas encore joué' : v + ' %'}</b></div><div class="prog"><i style="width:${v || 0}%"></i></div></div>`).join('')}<p class="fb" style="margin-top:auto">${cf ? (() => { const [a, b] = cf[0].split('>'); return `Confusion la plus fréquente : ${NAMES[b]} joué à la place de ${NAMES[a]} (${cf[1]} fois).`; })() : 'Pas de confusion fréquente entre deux notes pour le moment.'}</p></section></div>
       <section class="card"><h2>Réglages</h2>
       <div class="set"><span><b>Temps de jeu par jour</b></span><div class="row"><button class="ic" id="lm" aria-label="Réduire">−</button><b id="lv" style="min-width:96px;text-align:center"></b><button class="ic" id="lp" aria-label="Augmenter">+</button></div></div>
-      ${[['voice', 'Consignes à voix haute', 'Pour les 4-5 ans surtout'], ['unlock', 'Ouvrir toutes les étapes', 'Sinon, une étoile ouvre l\'étape suivante'], ['touch', 'Autoriser le clavier à l\'écran', 'À couper pour jouer uniquement sur le vrai piano']].map(([i, t, d]) => `<div class="set" style="flex-wrap:nowrap"><span><b>${t}</b><br><span class="sub">${d}</span></span>${sw(i, S.set[i], t)}</div>`).join('')}
+      ${[['voice', 'Consignes à voix haute', 'Pour les 4-5 ans surtout'], ['unlock', 'Ouvrir toutes les leçons', 'Sinon, une seule leçon s\'ouvre chaque jour'], ['touch', 'Autoriser le clavier à l\'écran', 'À couper pour jouer uniquement sur le vrai piano']].map(([i, t, d]) => `<div class="set" style="flex-wrap:nowrap"><span><b>${t}</b><br><span class="sub">${d}</span></span>${sw(i, S.set[i], t)}</div>`).join('')}
       <div class="set"><span><b>Piano</b><br><span class="sub">${inputLabel()}</span></span><button class="btn" id="pi">Changer</button></div></section>
       <section class="card"><h2>Profil de ${esc(k.name)}</h2><p>${MODES[k.mode]}. Progression enregistrée ${esc(saveNote)}.</p><div class="row"><button class="btn" id="ed">Modifier</button><button class="btn warn" id="rz">Effacer les progrès</button><button class="btn warn" id="de">Supprimer le profil</button></div></section>`;
     const lim = () => { $('#lv').textContent = S.set.limit ? S.set.limit + ' min' : 'Sans limite'; }; lim();
@@ -837,7 +983,7 @@ const VIEWS = {
     ['voice', 'unlock', 'touch'].forEach((i) => on('#' + i, (b) => { S.set[i] = !S.set[i]; b.setAttribute('aria-checked', S.set[i]); save(); }));
     on('[data-k]', (b) => { S.cur = b.dataset.k; save(); go('parents'); }); on('#back', () => go('accueil')); on('#add', () => go('nouveau')); on('#pi', () => go('connexion')); on('#ed', () => go('nouveau', k));
     const sure = (t, b, fn) => dialog(`<h2>${t}</h2><p>Cette action est définitive.</p><div class="row"><button class="btn" value="non">Annuler</button><button class="btn warn" value="oui">${b}</button></div>`, (v) => { if (v === 'oui') setTimeout(fn); });
-    on('#rz', () => sure(`Effacer les étoiles, les cartes et l’historique de ${esc(k.name)} ?`, 'Effacer', () => { k.stars = {}; k.log = []; k.conf = {}; k.cards = []; save(k); go('parents'); }));
+    on('#rz', () => sure(`Effacer les étoiles, les cartes et l’historique de ${esc(k.name)} ?`, 'Effacer', () => { k.stars = {}; k.log = []; k.conf = {}; k.cards = []; k.n = 0; k.ld = ''; save(k); go('parents'); }));
     on('#de', () => sure(`Supprimer le profil de ${esc(k.name)} ?`, 'Supprimer', () => { S.kids = S.kids.filter((x) => x !== k); S.cur = S.kids[0] ? S.kids[0].id : null; save(); if (sync) sync.del(k.id); go(S.kids.length ? 'parents' : 'nouveau'); }));
   }
 };
@@ -870,6 +1016,75 @@ function drawScore(box, R, L, bars, hand, from, to) {
   }
   box.innerHTML = h;
 }
+
+// ===== Calendrier de cartes : remplace les leçons. Une carte par jour de l'année, à retourner après une bonne leçon de piano =====
+document.head.insertAdjacentHTML('beforeend', '<style>.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}@media (min-width:600px){.calg{gap:8px}}.cd{position:relative;min-width:0}.cd>b{position:absolute;z-index:1;left:2px;top:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:rgba(11,15,34,.85);color:#fff;font-size:11px;line-height:18px;text-align:center;pointer-events:none}.cv{aspect-ratio:300/420;min-width:0;border-radius:8px;border:2px dashed var(--control);background:none;color:var(--muted);font-weight:700;font-size:var(--sub);padding:0;cursor:pointer}.cv:disabled{border-style:solid;border-color:var(--line);cursor:default}</style>');
+const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const ymd = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+const calOf = (k) => k.cal || (k.cal = {});
+// la carte d'une date : le numéro du jour dans l'année, dans l'univers choisi
+const cardOn = (k, ds) => { const d = new Date(ds + 'T12:00:00'), n = Math.round((d - new Date(d.getFullYear(), 0, 1, 12)) / 864e5); return CARDS.of(k.uni || 'espace')[Math.min(364, n)]; };
+let calM = -1;
+VIEWS.accueil = function () {
+  const k = kid(); if (!k) return go('nouveau'); if (!k.uni) return go('univers'); view.passive = true;
+  const now = new Date(), Y = now.getFullYear(), td = day(), cal = calOf(k); if (calM < 0) calM = now.getMonth();
+  const M = calM, first = (new Date(Y, M, 1).getDay() + 6) % 7, nb = new Date(Y, M + 1, 0).getDate(), got = Object.keys(cal).filter((d) => d.startsWith(Y + '-')).length, tc = cardOn(k, td), done = !!cal[td];
+  let st = 0; for (let i = done ? 0 : -1; cal[day(addDays(i))]; i--) st++;
+  let cells = '<span></span>'.repeat(first);
+  for (let d = 1; d <= nb; d++) { const ds = ymd(Y, M, d); cells += cal[ds] || ds === td ? `<div class="cd"><b>${d}</b>${CARDS.html(cardOn(k, ds), 0, !cal[ds])}</div>` : `<button class="cv" data-d="${ds}"${ds > td ? ' disabled' : ''} aria-label="${d} ${MOIS[M]}${ds < td ? ', carte pas encore retournée' : ''}">${d}</button>`; }
+  app.innerHTML = `<div class="row between"><span style="font-size:var(--t2);font-weight:700">Calendrier de piano</span><div class="row">${S.kids.length > 1 ? `<label class="lab" for="qui">Qui joue ?</label><select id="qui">${S.kids.map((x) => `<option value="${esc(x.id)}"${x === k ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}<button class="btn" id="par">Espace parents</button></div></div>
+    <section class="hero"><div style="display:flex;flex-direction:column;gap:8px"><h1>Bonjour ${esc(k.name)} !</h1><p class="lab">${esc(now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><p style="font-size:var(--t3);font-weight:700">${done ? 'Carte du jour retournée ✓ À demain !' : 'As-tu fait une bonne leçon de piano ?'}</p>${done ? '' : '<button class="btn big" id="ok">J\'ai fait ma leçon !</button>'}</div>
+    <div class="hcard">${done ? CARDS.html(tc, 0) : `<div class="wait">${CARDS.html(tc, 0, true)}</div>`}<span class="lab">${done ? 'Ta carte du jour' : 'Ta carte t\'attend'}</span></div></section>
+    <section class="card"><div class="row between"><div class="row" style="flex-wrap:nowrap"><button class="ic" id="mm" aria-label="Mois précédent"${M ? '' : ' disabled'}>${BACK}</button><h2 style="min-width:152px;text-align:center">${MOIS[M]} ${Y}</h2><button class="ic" id="mp" aria-label="Mois suivant"${M < 11 ? '' : ' disabled'} style="transform:scaleX(-1)">${BACK}</button></div><button class="btn" id="uni">Changer d'univers</button></div>
+    <div class="calg" aria-hidden="true">${'LMMJVSD'.split('').map((c) => `<span class="lab" style="text-align:center">${c}</span>`).join('')}</div><div class="calg">${cells}</div>
+    <div class="row" style="flex-wrap:nowrap"><div class="stat"><b>${got}</b><span class="lab">carte${got > 1 ? 's' : ''} en ${Y}</span></div><div class="stat"><b>${st}</b><span class="lab">jour${st > 1 ? 's' : ''} de suite</span></div></div></section>`;
+  const ask = (ds) => { const flip = () => go('carte', ds); if (ds !== td || S.set.ask) return gate(flip); dialog(`<h2>As-tu fait une bonne leçon de piano aujourd'hui ?</h2><div class="row"><button class="btn pri" value="oui">Oui !</button><button class="btn" value="non">Pas encore</button></div>`, (v) => { if (v === 'oui') setTimeout(flip); }); };
+  on('#ok', () => ask(td)); on('.cv', (b) => ask(b.dataset.d));
+  $$('.tc', app).forEach((c) => { if ($('.hcard', app).contains(c)) shine(c); c.addEventListener('click', () => (c.classList.contains('down') ? ask(td) : zoom(c.dataset.card, 0))); });
+  on('#mm', () => { calM--; go('accueil'); }); on('#mp', () => { calM++; go('accueil'); }); on('#uni', () => go('univers')); on('#par', () => gate(() => go('parents')));
+  on('#qui', (e) => { S.cur = e.value; save(); go('accueil'); }, 'change');
+};
+VIEWS.carte = function (ds) { // la carte d'un jour, à retourner
+  const k = kid(), c = cardOn(k, ds);
+  app.innerHTML = `<div class="show"><h1 style="text-align:center" id="ct">Bravo ! Touche ta carte !</h1>${CARDS.html(c, 0, true)}<div class="row" id="cb" style="justify-content:center;visibility:hidden"><button class="btn pri" id="ho">Voir mon calendrier</button></div></div>`;
+  const el = $('.tc', app); shine(el);
+  el.addEventListener('click', () => {
+    if (!el.classList.contains('down')) return cardTune(el);
+    el.classList.remove('down'); el.classList.add('new'); el.setAttribute('aria-label', c.n + ', ' + c.t); calOf(k)[ds] = 1; save(k); setTimeout(() => el.classList.remove('new'), 1150);
+    setTimeout(() => { if (view.name !== 'carte') return; cardTune(el); $('#ct').textContent = (c.or ? 'Légende ! Voici ' : 'Voici ') + c.n + ' !'; $('#live').textContent = c.n; $('#cb').style.visibility = 'visible'; }, calm.matches ? 0 : 600);
+  });
+  on('#ho', () => go('accueil'));
+};
+VIEWS.univers = function () {
+  const k = kid();
+  app.innerHTML = `<div class="row">${k.uni ? `<button class="ic" id="back" aria-label="Retour au calendrier">${BACK}</button>` : ''}<div class="grow"><h1>${esc(k.name)}, choisis ton univers</h1><p class="sub">Une carte par jour, toute l'année. Tu pourras changer quand tu veux.</p></div></div><div class="unis">${CARDS.ORDER.map((u) => `<button class="uni" data-u="${u}" aria-pressed="${k.uni === u}">${CARDS.html(CARDS.of(u)[0], 0, false, 'span')}<span>${CARDS.U[u].t}</span></button>`).join('')}</div>`;
+  on('#back', () => go('accueil')); on('[data-u]', (b) => { k.uni = b.dataset.u; save(k); go('accueil'); });
+};
+VIEWS.nouveau = function (edit) {
+  const k = edit || null; view.passive = !k;
+  app.innerHTML = `<div class="row">${S.kids.length ? `<button class="ic" id="back" aria-label="Retour">${BACK}</button>` : ''}<h1>${k ? 'Modifier le prénom' : S.kids.length ? 'Ajouter un enfant' : 'Bienvenue dans le calendrier de piano'}</h1></div>
+    <form class="card" id="f"><div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="nom">Prénom de l'enfant</label><input type="text" id="nom" maxlength="20" autocomplete="off" required value="${k ? esc(k.name) : ''}"></div><div class="row"><button class="btn pri">${k ? 'Enregistrer' : 'Commencer'}</button></div></form>
+    <p class="sub">Le prénom et les cartes retournées sont enregistrés ${esc(saveNote)}.</p>`;
+  on('#back', () => go(k ? 'parents' : 'accueil'));
+  on('#f', (e, ev) => {
+    ev.preventDefault(); const name = $('#nom').value.trim(); if (!name) return;
+    if (k) { k.name = name; save(k); return go('parents'); }
+    const n = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, mode: 'moyen', stars: {}, log: [], conf: {}, cal: {} };
+    S.kids.push(n); S.cur = n.id; save(n); go('univers');
+  }, 'submit');
+};
+VIEWS.parents = function () {
+  const k = kid(); if (!k) return go('nouveau'); const n = Object.keys(calOf(k)).length, td = day();
+  app.innerHTML = `<div class="row"><button class="ic" id="back" aria-label="Retour au calendrier">${BACK}</button><h1 class="grow" style="min-width:200px">Espace parents</h1><div class="seg" role="group" aria-label="Enfant">${S.kids.map((x) => `<button data-k="${esc(x.id)}" aria-pressed="${x === k}">${esc(x.name)}</button>`).join('')}</div><button class="btn" id="add">Ajouter un enfant</button></div>
+    <section class="card"><h2>Réglages</h2><div class="set" style="flex-wrap:nowrap"><span><b>Un parent valide chaque carte</b><br><span class="sub">Sinon, l'enfant confirme lui-même qu'il a fait sa leçon</span></span>${sw('ask', S.set.ask, 'Un parent valide chaque carte')}</div><p class="sub">Pour retourner la carte d'un jour passé, touchez ce jour dans le calendrier : un calcul réservé aux parents est demandé.</p></section>
+    <section class="card"><h2>Profil de ${esc(k.name)}</h2><p>${n} carte${n > 1 ? 's' : ''} retournée${n > 1 ? 's' : ''}. Enregistré ${esc(saveNote)}.</p><div class="row"><button class="btn" id="ed">Modifier le prénom</button>${calOf(k)[td] ? '<button class="btn" id="un">Remettre la carte du jour face cachée</button>' : ''}<button class="btn warn" id="rz">Effacer les cartes retournées</button><button class="btn warn" id="de">Supprimer le profil</button></div></section>`;
+  on('#ask', (b) => { S.set.ask = !S.set.ask; b.setAttribute('aria-checked', S.set.ask); save(); });
+  on('[data-k]', (b) => { S.cur = b.dataset.k; save(); go('parents'); }); on('#back', () => go('accueil')); on('#add', () => go('nouveau')); on('#ed', () => go('nouveau', k));
+  on('#un', () => { delete calOf(k)[td]; save(k); go('parents'); });
+  const sure = (t, b, fn) => dialog(`<h2>${t}</h2><p>Cette action est définitive.</p><div class="row"><button class="btn" value="non">Annuler</button><button class="btn warn" value="oui">${b}</button></div>`, (v) => { if (v === 'oui') setTimeout(fn); });
+  on('#rz', () => sure(`Effacer toutes les cartes retournées de ${esc(k.name)} ?`, 'Effacer', () => { k.cal = {}; save(k); go('parents'); }));
+  on('#de', () => sure(`Supprimer le profil de ${esc(k.name)} ?`, 'Supprimer', () => { S.kids = S.kids.filter((x) => x !== k); S.cur = S.kids[0] ? S.kids[0].id : null; save(); if (sync) sync.del(k.id); go(S.kids.length ? 'parents' : 'nouveau'); }));
+};
 
 // ===== Démarrage =====
 go(S.kids.length ? 'accueil' : 'nouveau');
